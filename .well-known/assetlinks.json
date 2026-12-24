@@ -1,8 +1,15 @@
 [{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.obulut703.dolap",
-        "sha256_cert_fingerprints": ["1F:DA:EB:F2:03:B0:25:9C:5A:B9:8F:EF:9E:B7:51:12:FD:49:00:EB:3D:E9:95:04:BB:83:0F:7B:A6:64:66:21"]
-      }
-    }]
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.obulut703.dolap",
+    "sha256_cert_fingerprints": ["1F:DA:EB:F2:03:B0:25:9C:5A:B9:8F:EF:9E:B7:51:12:FD:49:00:EB:3D:E9:95:04:BB:83:0F:7B:A6:64:66:21"]
+  }
+},{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.obulut703_dev.twa",
+    "sha256_cert_fingerprints": ["A6:9F:3E:68:55:93:58:0A:38:7D:BB:75:38:31:C4:C4:E7:08:82:AB:A3:6E:D0:43:ED:6D:75:D7:D4:6C:B2:93"]
+  }
+}]
