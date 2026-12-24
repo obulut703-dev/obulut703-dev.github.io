@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.json">
+<title>Dolapta Ne Var?</title>
+<meta name="claude:search" content="Evdeki malzemeleri işaretleyip yapılabilecek yemekleri gösteren Türkçe tarif uygulaması. Raflar şeklinde malzeme seçimi, eksik malzeme listesi ve adım adım tarifler var.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef3f1;--kart:#fff;--yazi:#14302e;--soluk:#526b68;--raf:#1f5c57;--sec:#f2b632;--secyazi:#2a1e00}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f201f;--kart:#193130;--yazi:#e8f2ef;--soluk:#9bb5b1;--raf:#5aa79e}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f201f;--kart:#193130;--yazi:#e8f2ef;--soluk:#9bb5b1;--raf:#5aa79e}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--yazi);font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 16px 48px}
+h1{font-size:2.3rem;font-weight:800;line-height:1.05;margin:0 0 4px}
+h2{font-size:1.3rem;margin:32px 0 8px}
+h3{font-size:.95rem;margin:18px 0 8px;color:var(--soluk)}
+p{margin:0;color:var(--soluk)}
+.raf{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px;border-bottom:6px solid var(--raf)}
+button{font:inherit;color:inherit;cursor:pointer}
+.kav{background:var(--kart);border:2px solid transparent;border-radius:14px 14px 4px 4px;padding:6px 12px}
+.kav[aria-pressed="true"]{background:var(--sec);color:var(--secyazi);font-weight:600}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--raf);outline-offset:2px}
+details{background:var(--kart);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600}
+summary span{display:block;font-weight:400;font-size:.9rem;color:var(--soluk)}
+details div{margin-top:10px}
+#sil{background:none;border:0;text-decoration:underline;padding:12px 0;color:var(--soluk)}
+</style>
+</head>
+<body>
+<main>
+<h1>Dolapta ne var?</h1>
+<p>Evdekilere dokun, ne pişirebileceğini gör. Tuz, karabiber, sıvı yağ ve su var sayılır.</p>
+<div id="raflar"></div>
+<button id="sil">Seçimleri temizle</button>
+<h2 aria-live="polite" id="baslik"></h2>
+<div id="liste"></div>
+</main>
+<script>
+const RAFLAR={"Sebze":["Domates","Soğan","Biber","Patates","Sarımsak","Havuç","Patlıcan","Kabak","Salatalık","Maydanoz","Limon"],"Süt ve yumurta":["Yumurta","Süt","Yoğurt","Beyaz peynir","Kaşar","Tereyağı"],"Kiler":["Makarna","Pirinç","Bulgur","Kırmızı mercimek","Un","Salça","Nohut","Şeker"],"Et":["Kıyma","Tavuk"]};
+// [ad, dakika, malzemeler(ölçülü), anahtarlar, yapılışı] — 4 kişilik
+const T=[
+["Menemen",20,"4 yumurta, 3 domates, 3 biber","Yumurta,Domates,Biber","Biberleri yağda kavur. Domatesleri ekleyip suyunu biraz çektir. Yumurtaları kır, tuzla ve akları pişene kadar karıştır."],
+["Mercimek çorbası",35,"1 bardak kırmızı mercimek, 1 soğan, 1 havuç, 6 bardak su","Kırmızı mercimek,Soğan,Havuç","Soğan ve havucu kavur. Mercimek ve suyu ekle, yumuşayana kadar kaynat. Blenderdan geçir."],
+["Domates soslu makarna",20,"500 g makarna, 3 domates, 2 diş sarımsak","Makarna,Domates,Sarımsak","Makarnayı tuzlu suda haşla. Sarımsağı yağda çevirip rendelenmiş domatesle sos yap. Karıştır."],
+["Bulgur pilavı",30,"2 bardak bulgur, 1 soğan, 1 yk salça, 4 bardak su","Bulgur,Soğan,Salça","Soğanı kavur, salçayı ekle. Bulgur ve sıcak suyu koy, kısık ateşte suyunu çekene kadar pişir. 10 dakika demlendir."],
+["Pirinç pilavı",35,"2 bardak pirinç, 2 yk tereyağı, 3 bardak sıcak su","Pirinç,Tereyağı","Yıkanmış pirinci tereyağında kavur. Sıcak su ve tuzu ekle, kısık ateşte pişirip demlendir."],
+["Cacık",10,"500 g yoğurt, 2 salatalık, 1 diş sarımsak","Yoğurt,Salatalık,Sarımsak","Salatalığı rendele. Yoğurt, ezilmiş sarımsak, tuz ve biraz soğuk suyla karıştır."],
+["Patates salatası",30,"5 patates, 1 limon, yarım demet maydanoz","Patates,Limon,Maydanoz","Patatesleri haşlayıp doğra. Limon, yağ, tuz ve maydanozla karıştır."],
+["Krep",25,"2 yumurta, 2 bardak süt, 1,5 bardak un","Yumurta,Süt,Un","Malzemeleri pürüzsüz olana kadar çırp. Yağlanmış tavada ince ince iki yüzünü pişir."],
+["Sütlaç",50,"1 litre süt, yarım bardak pirinç, 1 bardak şeker","Süt,Pirinç,Şeker","Pirinci az suda yumuşat. Sütü ekleyip karıştırarak kaynat. Şekeri koy, koyulaşınca kâselere al."],
+["Mücver",35,"3 kabak, 2 yumurta, 4 yk un, maydanoz","Kabak,Yumurta,Un,Maydanoz","Kabağı rendeleyip suyunu iyice sık. Diğerleriyle karıştır. Kaşıkla kızgın yağa döküp iki yüzünü kızart."],
+["Kıymalı patates",45,"300 g kıyma, 4 patates, 1 soğan, 1 yk salça","Kıyma,Patates,Soğan,Salça","Soğan ve kıymayı kavur. Salça, küp patates ve üzerini geçecek sıcak su ekle. Patates yumuşayana kadar pişir."],
+["Tavuk sote",35,"500 g tavuk, 2 biber, 2 domates, 1 soğan","Tavuk,Biber,Domates,Soğan","Tavuğu yüksek ateşte mühürle. Soğan ve biberi, sonra domatesi ekle. Tavuk tamamen pişene kadar kapağı kapalı tut."],
+["Nohut yemeği",40,"2 bardak haşlanmış nohut, 1 soğan, 1 yk salça","Nohut,Soğan,Salça","Soğanı ve salçayı kavur. Haşlanmış nohut ve sıcak su ekle, 25 dakika kaynat."],
+["Patlıcan musakka",60,"4 patlıcan, 250 g kıyma, 1 soğan, 2 domates","Patlıcan,Kıyma,Soğan,Domates","Patlıcanları doğrayıp hafif kızart. Kıymayı soğan ve domatesle kavur. Tencereye dizip az suyla 30 dakika pişir."],
+["Peynirli makarna fırın",35,"500 g makarna, 200 g kaşar, 2 bardak süt, 1 yumurta","Makarna,Kaşar,Süt,Yumurta","Makarnayı az diri haşla. Süt, yumurta ve kaşarın yarısıyla karıştır. Kalan kaşarı serpip 200 °C fırında kızart."]];
+let sec=new Set();
+try{sec=new Set(JSON.parse(localStorage.getItem('dolap')||'[]'))}catch(e){}
+const $=id=>document.getElementById(id);
+for(const[ad,l]of Object.entries(RAFLAR)){
+ $('raflar').insertAdjacentHTML('beforeend',`<h3>${ad}</h3><div class="raf">${l.map(m=>`<button class="kav" data-m="${m}">${m}</button>`).join('')}</div>`);
+}
+function ciz(){
+ document.querySelectorAll('.kav').forEach(b=>b.setAttribute('aria-pressed',sec.has(b.dataset.m)));
+ try{localStorage.setItem('dolap',JSON.stringify([...sec]))}catch(e){}
+ const acik=new Set([...document.querySelectorAll('details[open]')].map(d=>d.dataset.t));
+ const r=T.map(t=>{const k=t[3].split(',');return{t,eksik:k.filter(m=>!sec.has(m)),var:k.filter(m=>sec.has(m)).length}})
+  .filter(x=>x.var&&x.eksik.length<=2).sort((a,b)=>a.eksik.length-b.eksik.length||b.var-a.var);
+ $('baslik').textContent=r.length?`${r.length} tarif çıktı`:sec.size?'Birkaç malzeme daha işaretle':'Raflardan malzeme seç';
+ $('liste').innerHTML=r.map(({t,eksik})=>`<details data-t="${t[0]}"${acik.has(t[0])?' open':''}><summary>${t[0]}<span>${t[1]} dk, ${eksik.length?'eksik: '+eksik.join(', '):'her şey evde'}</span></summary><div><p>4 kişilik: ${t[2]}</p><div>${t[4]}</div></div></details>`).join('');
+}
+$('raflar').onclick=e=>{const m=e.target.dataset.m;if(!m)return;sec.has(m)?sec.delete(m):sec.add(m);ciz()};
+$('sil').onclick=()=>{sec.clear();ciz()};
+ciz();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');
+</script>
+</body>
+</html>
